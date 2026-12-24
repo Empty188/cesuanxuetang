@@ -1,0 +1,78 @@
+<template>
+  <section
+    class="race3d-wrap"
+    :class="{
+      'race3d-wrap--dim': !visible,
+      'race3d-wrap--embed': minimalChrome,
+      'race3d-wrap--dispatch': venue === 'dispatch',
+    }"
+  >
+    <motion v-if="!minimalChrome" class="race3d-head">
+      <motion>
+        <h3 class="race3d-title">
+          {{ venue === 'dispatch' ? '派兵室 · 三维排阵' : '跑道赛场 · 三维演示' }}
+        </h3>
+        <p class="race3d-lead muted small">
+          <template v-if="venue === 'dispatch'">
+            拖动 3D 战马调整双方出场顺序（从左到右为第 1～n 场），再进入跑道观战。
+          </template>
+          <template v-else>战马沿赛道冲刺演示，体型随战力缩放。</template>
+        </p>
+      </motion>
+      <motion v-if="venue !== 'dispatch'" class="race3d-cam-btns">
+        <button type="button" class="btn ghost small" :class="{ active: cameraMode === 'panorama' }" @click="setCameraMode('panorama')">全景</button>
+        <button type="button" class="btn ghost small" :class="{ active: cameraMode === 'track' }" @click="setCameraMode('track')">赛道特写</button>
+        <button type="button" class="btn ghost small" :class="{ active: cameraMode === 'decision' }" @click="setCameraMode('decision')">决策俯视</button>
+      </motion>
+    </motion>
+
+    <motion v-if="!visible && !minimalChrome" class="race3d-placeholder muted">
+      进入三维虚拟仿真后，将在此显示派兵室或跑道赛场。
+    </motion>
+
+    <motion ref="canvasWrapRef" class="race3d-canvas-wrap" :class="{ 'race3d-canvas-wrap--dispatch': venue === 'dispatch' }">
+      <aside v-if="visible && tianjiLineup.length" class="race3d-side-board side-tianji">
+        <header class="side-board-head">田忌</header>
+        <p class="side-board-sub muted small">己方战马战力</p>
+        <ul class="side-board-list">
+          <li v-for="(power, i) in tianjiLineup" :key="`tj-${i}-${power}`" class="side-board-item" :class="{ active: activeRoundIndex === i }">
+            <span class="side-horse-no">第 {{ i + 1 }} 匹</span>
+            <strong class="side-power">{{ power }}</strong>
+          </li>
+        </ul>
+      </aside>
+      <aside v-if="visible && qiLineup.length" class="race3d-side-board side-qin">
+        <header class="side-board-head">齐王</header>
+        <p class="side-board-sub muted small">对手出战顺序</p>
+        <ul class="side-board-list">
+          <li v-for="(power, i) in qiLineup" :key="`qin-${i}-${power}`" class="side-board-item" :class="{ active: activeRoundIndex === i }">
+            <span class="side-horse-no">第 {{ i + 1 }} 场</span>
+            <strong class="side-power">{{ power }}</strong>
+          </li>
+        </ul>
+      </aside>
+      <motion v-if="flashOutcome != null" class="race3d-flash" :class="{ win: flashOutcome > 0, lose: flashOutcome < 0, draw: flashOutcome === 0 }">{{ resultText }}</motion>
+      <motion v-if="cameraMode === 'decision' && venue !== 'dispatch'" class="race3d-decision-panel">
+        <motion class="decision-title">战力对比（第 {{ displayRound || '—' }} 场）</motion>
+        <motion v-for="row in compareRows" :key="row.round" class="decision-row">
+          <span class="mono">第{{ row.round }}场</span>
+          <motion class="bar-wrap bar-tj"><motion class="bar-fill" :style="{ width: `${row.tPct}%` }" /><span>{{ row.t }}</span></motion>
+          <span class="cmp-tag">{{ row.tag }}</span>
+          <motion class="bar-wrap bar-qi"><motion class="bar-fill" :style="{ width: `${row.qPct}%` }" /><span>{{ row.q }}</span></motion>
+        </motion>
+      </motion>
+    </motion>
+
+    <motion v-if="visible && !minimalChrome" ref="hudRef" class="race3d-hud">
+      <motion class="race3d-hud-card"><span class="race3d-hud-label">当前策略</span><strong>{{ strategyLabel }}</strong></motion>
+      <motion class="race3d-hud-card"><span class="race3d-hud-label">出战马匹</span><strong>{{ horseCount }} 匹 · 共 {{ totalRounds || horseCount }} 场</strong></motion>
+      <template v-if="venue === 'track'">
+        <motion class="race3d-hud-card"><span class="race3d-hud-label">第 {{ displayRound }} 场</span><strong>{{ resultText }}</strong></motion>
+        <motion class="race3d-hud-card wide"><span class="race3d-hud-label">对阵战力</span><span class="mono">田忌 {{ powerT }} · 齐王 {{ powerQ }}</span></motion>
+        <motion v-if="roundHint" class="race3d-hud-card wide strategy"><span class="race3d-hud-label">决策提示</span><span>{{ roundHint }}</span></motion>
+      </template>
+      <motion v-if="selectedSide && enableDragReorder" class="race3d-hud-card"><span class="race3d-hud-label">已选中</span><strong>{{ selectedSide === 'tianji' ? '田忌马' : '齐王马' }}</strong></motion>
+      <motion v-if="animating" class="race3d-hud-pill">赛马冲刺中…</motion>
+    </motion>
+  </section>
+</template>

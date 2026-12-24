@@ -1,0 +1,505 @@
+[
+  {
+    "id": "tianji-qiwei",
+    "title": "田忌赛马的算法密码：从古代兵法到贪心策略",
+    "englishTitle": "StratAlgo: TianJi's Horse Racing",
+    "summary": "用故事讲透贪心策略，用可调仿真把“最优出场顺序”可视化。",
+    "difficulty": "入门",
+    "timeMinutes": 7.68,
+    "audience": "已学 C 语言的大学生；对算法感兴趣的编程初学者",
+    "knowledgeTags": [
+      "贪心算法",
+      "双指针",
+      "排序",
+      "C语言",
+      "算法思维"
+    ],
+    "videoUrl": "/videos/116cc8a9afc0e22415e1952d1962fa60.mp4",
+    "videoChapters": [
+      {
+        "t": "0:00",
+        "label": "故事演绎"
+      },
+      {
+        "t": "1:00",
+        "label": "算法推演"
+      },
+      {
+        "t": "3:36",
+        "label": "复杂度分析"
+      },
+      {
+        "t": "5:04",
+        "label": "活动安排"
+      },
+      {
+        "t": "6:40",
+        "label": "总结回顾"
+      }
+    ],
+    "learningObjectives": {
+      "algorithmConcept": "理解田忌赛马的贪心建模思想（双指针）。",
+      "knowledge": "掌握排序、双指针与贪心决策的基本流程。",
+      "ability": "能用贪心策略推导最优出场顺序并实现代码。",
+      "literacy": "形成“可视化验证 + 反思优化”的算法学习习惯。"
+    },
+    "simulation": {
+      "maxHorses": 5,
+      "defaultHorses": 3,
+      "classicN": 3,
+      "classicTianji": [
+        88,
+        78,
+        68
+      ],
+      "classicQi": [
+        96,
+        86,
+        76
+      ]
+    },
+    "materials": {
+      "teachingDocDownload": "/docs/teaching-document.docx",
+      "teachingDocPreview": "",
+      "slidesDownload": "/ppt/田忌赛马的算法密码.pptx",
+      "codeExample": "/* 田忌赛马 · 贪心（与仿真/判题一致）\n * 规则：胜 +200，负 -200，平 0。\n * 关键：无必胜局时，用“田忌最弱”对“齐王最强”。\n */\n#include <stdio.h>\n#include <stdlib.h>\n\nint cmp(const void *a, const void *b) {\n  long x = *(const long *)a, y = *(const long *)b;\n  return (x > y) - (x < y);\n}\n\nint main(void) {\n  int n;\n  if (scanf(\"%d\", &n) != 1 || n <= 0) return 0;\n\n  long t[1024], q[1024];\n  for (int i = 0; i < n; i++) scanf(\"%ld\", &t[i]);\n  for (int i = 0; i < n; i++) scanf(\"%ld\", &q[i]);\n\n  qsort(t, (size_t)n, sizeof(t[0]), cmp);\n  qsort(q, (size_t)n, sizeof(q[0]), cmp);\n\n  int i = 0, j = n - 1, k = 0, l = n - 1;\n  long long money = 0;\n\n  for (int r = 0; r < n; r++) {\n    if (t[j] > q[l]) {\n      money += 200;\n      j--; l--;\n    } else if (t[i] > q[k]) {\n      money += 200;\n      i++; k++;\n    } else {\n      if (t[i] < q[l]) money -= 200;\n      i++; l--;\n    }\n  }\n\n  printf(\"%lld\\n\", money);\n  return 0;\n}\n",
+      "pseudocode": [
+        "对田忌和齐王马按战力升序排序",
+        "双指针从两端比较：尽量让差的去换差的，用赢的换赢的",
+        "记录每次决策形成步骤回放",
+        "累加银币并输出最优顺序"
+      ],
+      "referenceLinks": [
+        {
+          "label": "洛谷 P1650",
+          "url": "https://www.luogu.com.cn/problem/P1650"
+        },
+        {
+          "label": "杭电 ACM · 贪心资料（搜索课程讲义）",
+          "url": "https://acm.hdu.edu.cn/"
+        }
+      ]
+    },
+    "exercise": {
+      "title": "改编自洛谷 P1650：田忌赛马（贪心）",
+      "problemStatement": "本题与站内「虚拟仿真」同一套计分规则：胜一场 +200 银币，负一场 -200，平 0。马匹战力大的一方获胜。\n\n输入格式：第一行整数 n（1≤n≤1000），第二行 n 个整数为田忌 n 匹马的战力，第三行 n 个整数为齐王 n 匹马的战力。\n\n输出格式：一行一个整数，表示田忌在最优策略下能获得的最大银币总和。\n\n说明：请使用 64 位整数累计答案以防溢出；本页判题使用与后端一致的 stdin 格式与期望输出。",
+      "language": "c",
+      "defaultCode": "#include <stdio.h>\n#include <stdlib.h>\n\nint cmp(const void *a, const void *b) {\n  long x = *(const long *)a, y = *(const long *)b;\n  return (x > y) - (x < y);\n}\n\nint main(void) {\n  int n;\n  if (scanf(\"%d\", &n) != 1 || n <= 0) return 0;\n  long t[1024], q[1024];\n  for (int i = 0; i < n; i++) scanf(\"%ld\", &t[i]);\n  for (int i = 0; i < n; i++) scanf(\"%ld\", &q[i]);\n  qsort(t, (size_t)n, sizeof(t[0]), cmp);\n  qsort(q, (size_t)n, sizeof(q[0]), cmp);\n  int i = 0, j = n - 1, k = 0, l = n - 1;\n  long long money = 0;\n  for (int r = 0; r < n; r++) {\n    if (t[j] > q[l]) { money += 200; j--; l--; }\n    else if (t[i] > q[k]) { money += 200; i++; k++; }\n    else {\n      if (t[i] < q[l]) money -= 200;\n      i++; l--;\n    }\n  }\n  printf(\"%lld\\n\", money);\n  return 0;\n}\n",
+      "expansionChallenges": [
+        {
+          "title": "变体一：马匹数量扩展到 5 匹",
+          "prompt": "在战力可比较且仍采用「胜 +200 / 负 -200」规则时，排序 + 双指针贪心对任意 n 仍有效。你可尝试在「虚拟仿真」中切换到 5 匹观察步骤回放是否与代码决策一致。"
+        },
+        {
+          "title": "变体二：胜利阈值规则",
+          "prompt": "若规定「只有战力差距超过 10 才算胜利」，贪心策略需重新设计：不再能用本题的固定双指针模板，需回到问题建模并验证局部最优性质。可作为课堂讨论拓展。"
+        }
+      ],
+      "conceptQuiz": {
+        "singleChoice": [
+          {
+            "q": "在本课语境下，贪心策略的核心含义是？",
+            "options": [
+              "穷举所有出牌顺序再选最优",
+              "每一步在约束下做当前最有利的决策，并依赖问题结构保证全局最优",
+              "完全随机出牌寄希望对手失误"
+            ],
+            "answerIndex": 1,
+            "explain": "贪心是在可证明（或可经验验证）的前提下，用局部最优步骤构造全局最优；田忌赛马在排序后具有可递推的最优子结构。"
+          },
+          {
+            "q": "排序后，若田忌当前最强马能战胜齐王最强马，最优策略通常应当？",
+            "options": [
+              "用最强对最强赢下这一轮",
+              "用最弱去对齐王最强故意输掉",
+              "随机选择一匹马出场"
+            ],
+            "answerIndex": 0,
+            "explain": "能赢则赢：用己方最强对齐方最强，可立即获得 +200 且不误伤更弱的有效战力。"
+          },
+          {
+            "q": "本题的「双指针」主要配合哪一步？",
+            "options": [
+              "只对数组做一次遍历找最大值",
+              "在已排序数组上维护最弱与最强的下标，逐轮更新",
+              "用两个指针分别指向两台电脑"
+            ],
+            "answerIndex": 1,
+            "explain": "排序后同时观察两端（或弱端对齐），根据比较结果收缩区间，线性完成 n 轮决策。"
+          },
+          {
+            "q": "若仅实现决策逻辑、使用通用 O(n log n) 排序算法，整体时间复杂度通常是？",
+            "options": [
+              "O(n²)",
+              "O(n log n)",
+              "O(2ⁿ)"
+            ],
+            "answerIndex": 1,
+            "explain": "排序主导复杂度为 O(n log n)，后续双指针是 O(n)。"
+          },
+          {
+            "q": "下列哪类问题**通常不适合**直接套用本题的固定贪心模板？",
+            "options": [
+              "需排序后逐轮比较的零和博弈得分最大化",
+              "马匹速度随机且胜负仅取决于是否严格大于对手",
+              "带「必须间隔一回合才能再次出场」等额外约束的指派问题"
+            ],
+            "answerIndex": 2,
+            "explain": "额外约束会破坏本题所依赖的决策顺序与最优子结构，需要重新建模（可能用 DP 或别的策略）。"
+          }
+        ],
+        "trueFalse": [
+          {
+            "q": "在本题规则下，将双方马力排序后按「仿真实验」中的双指针流程决策，能得到最大银币。",
+            "answer": true,
+            "explain": "该流程与经典田忌赛马贪心一致；也可用站内仿真与判题用例交叉验证。"
+          },
+          {
+            "q": "对任何组合优化问题，贪心一定能得到全局最优解。",
+            "answer": false,
+            "explain": "贪心成立依赖问题特性；若最优子结构或交换论证不成立，贪心可能只能得到近似或失败。"
+          },
+          {
+            "q": "本题在实现时应用 long long 累加银币，主要是为了避免中间结果溢出。",
+            "answer": true,
+            "explain": "n 较大时累计分值可能超出 32 位整型范围。"
+          }
+        ]
+      }
+    },
+    "studentFeedback": {
+      "cards": [
+        {
+          "id": "A",
+          "summary": "可视化演示很直观，贪心逻辑更容易懂。",
+          "tags": [
+            "直观",
+            "清晰"
+          ],
+          "sentiment": "正面"
+        },
+        {
+          "id": "B",
+          "summary": "动画和步骤回放帮助我复盘决策过程。",
+          "tags": [
+            "动画",
+            "回放"
+          ],
+          "sentiment": "正面"
+        },
+        {
+          "id": "C",
+          "summary": "希望增加更多变体练习，巩固迁移能力。",
+          "tags": [
+            "变体",
+            "巩固"
+          ],
+          "sentiment": "建议"
+        },
+        {
+          "id": "D",
+          "summary": "章节目录分段清晰，学习时很好定位关键节点。",
+          "tags": [
+            "结构化",
+            "定位"
+          ],
+          "sentiment": "正面"
+        },
+        {
+          "id": "E",
+          "summary": "代码讲解较细，能把思路落到实现。",
+          "tags": [
+            "代码",
+            "细节"
+          ],
+          "sentiment": "正面"
+        },
+        {
+          "id": "F",
+          "summary": "虚拟仿真可调参数很有趣，能快速验证策略直觉。",
+          "tags": [
+            "互动",
+            "可调参"
+          ],
+          "sentiment": "正面"
+        },
+        {
+          "id": "G",
+          "summary": "AI 提示对卡住的同学很友好，能给出方向。",
+          "tags": [
+            "AI提示",
+            "方向"
+          ],
+          "sentiment": "正面"
+        },
+        {
+          "id": "H",
+          "summary": "如果能加入更多“反例观察”，会更容易形成证明感。",
+          "tags": [
+            "反例",
+            "证明"
+          ],
+          "sentiment": "建议"
+        },
+        {
+          "id": "I",
+          "summary": "练习测试的自动对比反馈让我知道哪里理解错了。",
+          "tags": [
+            "练习",
+            "反馈"
+          ],
+          "sentiment": "正面"
+        }
+      ],
+      "radarLabels": [
+        "内容质量",
+        "讲解清晰度",
+        "互动性",
+        "动画效果",
+        "代码讲解"
+      ],
+      "radarScores": [
+        4.6,
+        4.4,
+        4.2,
+        4.7,
+        4.5
+      ],
+      "teacherNote": "本页为参赛网站原型数据占位。后续可用教学文档中的真实反馈替换，并据此生成词云与雷达图。"
+    }
+  },
+  {
+    "id": "dynamic-programming-intro",
+    "title": "曹冲称象里的动态规划",
+    "englishTitle": "Dynamic Programming in Cao Chong Weighs the Elephant",
+    "summary": "以“曹冲称象”的经典故事为情境，将大象重量转化为石块组合可达性问题，引导学生通过状态定义、转移方程和表格推演理解动态规划思想。",
+    "difficulty": "入门",
+    "timeMinutes": 4.15,
+    "audience": "已学习 C 语言基础、数组与循环的中学生和大学生；适合初步学习动态规划的编程初学者。",
+    "knowledgeTags": [
+      "动态规划",
+      "状态转移",
+      "最优子结构",
+      "重叠子问题",
+      "C语言",
+      "算法思维"
+    ],
+    "videoUrl": "/videos/dynamic-programming-0525.mp4",
+    "videoChapters": [
+      {
+        "t": "0:00",
+        "label": "故事情境导入"
+      },
+      {
+        "t": "0:42",
+        "label": "称象问题建模"
+      },
+      {
+        "t": "1:25",
+        "label": "状态定义与转移"
+      },
+      {
+        "t": "2:22",
+        "label": "DP 表格推演"
+      },
+      {
+        "t": "3:23",
+        "label": "代码实现与总结"
+      }
+    ],
+    "learningObjectives": {
+      "algorithmConcept": "理解动态规划如何把“能否凑出某个重量”这类子问题保存下来，逐步推出目标重量是否可达。",
+      "knowledge": "掌握可达性 DP 的状态定义、边界条件、状态转移和表格填充方法。",
+      "ability": "能把曹冲称象的石块组合问题抽象成 dp[w]，并用 C 语言实现简单可达性判断。",
+      "literacy": "形成“故事情境—问题建模—状态转移—实验验证”的算法思维路径。"
+    },
+    "simulation": {
+      "type": "dp-climb",
+      "minTarget": 8,
+      "maxTarget": 20,
+      "defaultTarget": 12,
+      "defaultStones": [
+        2,
+        3,
+        5,
+        7
+      ],
+      "questionPrompts": [
+        "先定义状态：dp[w] 表示当前石块能否组合出重量 w。",
+        "加入一块新石头时，如果 dp[w-s] 已经可达，那么 dp[w] 会变成什么？",
+        "如果目标重量可达，说明我们找到了与大象重量等价的石块组合。"
+      ]
+    },
+    "materials": {
+      "teachingDocDownload": "",
+      "teachingDocPreview": "",
+      "slidesDownload": "",
+      "codeExample": "#include <stdio.h>\\n\\nint main(void) {\\n  int target = 12;\\n  int stones[] = {2, 3, 5, 7};\\n  int n = 4;\\n  int dp[101] = {0};\\n  dp[0] = 1;\\n\\n  for (int i = 0; i < n; i++) {\\n    int s = stones[i];\\n    for (int w = target; w >= s; w--) {\\n      if (dp[w - s]) dp[w] = 1;\\n    }\\n  }\\n\\n  printf(\"%s\\\\n\", dp[target] ? \"YES\" : \"NO\");\\n  return 0;\\n}\\n",
+      "pseudocode": [
+        "定义状态：dp[w] 表示已选石块能否凑出重量 w",
+        "边界条件：dp[0] = true，表示什么都不选可以凑出 0",
+        "状态转移：加入重量 s 的石块后，若 dp[w-s] 可达，则 dp[w] 可达",
+        "按石块逐个填表，最后查看 dp[target] 是否为 true"
+      ],
+      "referenceLinks": [
+        {
+          "label": "曹冲称象故事资料",
+          "url": "https://baike.baidu.com/item/%E6%9B%B9%E5%86%B2%E7%A7%B0%E8%B1%A1"
+        },
+        {
+          "label": "OI Wiki：动态规划基础",
+          "url": "https://oi-wiki.org/dp/basic/"
+        }
+      ]
+    },
+    "exercise": {
+      "type": "local-weight-dp",
+      "title": "动态规划练习：石块能否凑出目标重量",
+      "problemStatement": "曹冲称象时，我们用石块总重替代大象重量。给定若干块石头的重量和一个目标重量 target，请判断能否选出若干石块使总重恰好等于 target。\\n\\n输入：target 和石块列表。\\n输出：可以凑出则输出 YES，否则输出 NO。\\n\\n思考：dp[w] 应该表示什么？为什么要从大到小更新 w？",
+      "language": "c",
+      "defaultCode": "#include <stdio.h>\\n\\nint main(void) {\\n  int target = 12;\\n  int stones[] = {2, 3, 5, 7};\\n  int n = 4;\\n  int dp[101] = {0};\\n  dp[0] = 1;\\n\\n  for (int i = 0; i < n; i++) {\\n    int s = stones[i];\\n    for (int w = target; w >= s; w--) {\\n      if (dp[w - s]) dp[w] = 1;\\n    }\\n  }\\n\\n  printf(\"%s\\\\n\", dp[target] ? \"YES\" : \"NO\");\\n  return 0;\\n}\\n",
+      "localTests": [
+        {
+          "target": 12,
+          "stones": [
+            2,
+            3,
+            5,
+            7
+          ],
+          "expected": "YES"
+        },
+        {
+          "target": 14,
+          "stones": [
+            2,
+            3,
+            5,
+            7
+          ],
+          "expected": "YES"
+        },
+        {
+          "target": 1,
+          "stones": [
+            2,
+            3,
+            5
+          ],
+          "expected": "NO"
+        },
+        {
+          "target": 11,
+          "stones": [
+            4,
+            6,
+            9
+          ],
+          "expected": "NO"
+        }
+      ],
+      "expansionChallenges": [
+        {
+          "title": "变体一：石块数量有限",
+          "prompt": "如果每块石头只能用一次，为什么更新 dp[w] 时要从大到小遍历？"
+        },
+        {
+          "title": "变体二：求最接近的重量",
+          "prompt": "如果无法恰好凑出大象重量，能否找到不超过 target 的最大可达重量？"
+        }
+      ],
+      "conceptQuiz": {
+        "singleChoice": [
+          {
+            "q": "在“曹冲称象”的 DP 建模中，dp[w] 更适合表示什么？",
+            "options": [
+              "大象的真实体积",
+              "当前石块能否凑出重量 w",
+              "第 w 块石头的重量"
+            ],
+            "answerIndex": 1,
+            "explain": "这里的状态关注“重量是否可达”，而不是具体的船或大象本身。"
+          },
+          {
+            "q": "初始时为什么 dp[0] = true？",
+            "options": [
+              "因为不选任何石块可以凑出 0",
+              "因为大象重量为 0",
+              "因为第一块石头重 0"
+            ],
+            "answerIndex": 0,
+            "explain": "dp[0] 是可达性 DP 的边界：什么都不选就能凑出 0。"
+          },
+          {
+            "q": "若新石块重量为 s，哪个条件能推出 dp[w] 可达？",
+            "options": [
+              "dp[w+s] 可达",
+              "dp[w-s] 可达",
+              "w 必须等于 s"
+            ],
+            "answerIndex": 1,
+            "explain": "如果旧的重量 w-s 已经可达，再加上重量 s 的石块，就能凑出 w。"
+          }
+        ],
+        "trueFalse": [
+          {
+            "q": "可达性 DP 可以帮我们判断石块组合能否凑出某个目标重量。",
+            "answer": true,
+            "explain": "每个 dp[w] 就是对“重量 w 是否可达”的记录。"
+          },
+          {
+            "q": "动态规划只能解决爬楼梯问题，不能用在曹冲称象这类情境。",
+            "answer": false,
+            "explain": "只要能抽象出状态和转移，故事情境也可以转化为 DP 模型。"
+          }
+        ]
+      }
+    },
+    "studentFeedback": {
+      "cards": [
+        {
+          "id": "DP-A",
+          "summary": "表格一步步亮起后，终于看懂了状态转移不是背公式。",
+          "tags": [
+            "可视化",
+            "状态转移"
+          ],
+          "sentiment": "正面"
+        },
+        {
+          "id": "DP-B",
+          "summary": "预测下一格的互动很有帮助，能逼自己先想再看答案。",
+          "tags": [
+            "互动",
+            "思考"
+          ],
+          "sentiment": "正面"
+        },
+        {
+          "id": "DP-C",
+          "summary": "希望后续加入背包问题和路径规划的动态规划实验。",
+          "tags": [
+            "拓展",
+            "建议"
+          ],
+          "sentiment": "建议"
+        }
+      ],
+      "radarLabels": [
+        "内容质量",
+        "讲解清晰度",
+        "互动性",
+        "实验引导",
+        "代码理解"
+      ],
+      "radarScores": [
+        4.5,
+        4.4,
+        4.6,
+        4.7,
+        4.3
+      ],
+      "teacherNote": "动态规划课程反馈为演示数据，可在真实课堂使用后替换。"
+    }
+  }
+]

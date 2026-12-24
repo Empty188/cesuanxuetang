@@ -1,0 +1,21 @@
+node_modules/
+dist/
+
+.env
+.env.local
+*.local
+
+*.log
+codex-*.log
+
+.DS_Store
+Thumbs.db
+
+# 大体积素材（3D 模型、完整微课视频、原始 PPT）不进本仓库
+# 展示仓库只保留代码 + 精简截图/短片段，完整素材见部署站点
+public/models/
+public/ppt/
+public/videos/*.mp4
+!public/videos/QiWins.mp4
+!public/videos/TianjiWins.mp4
+!public/videos/Draw.mp4

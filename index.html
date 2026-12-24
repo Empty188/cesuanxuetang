@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      ;(function () {
+        var w = window.innerWidth
+        var h = window.innerHeight
+        var portrait = w < h
+        var path = window.location.pathname || ''
+        var allowPortrait =
+          path.indexOf('/simulation/course-schedule') !== -1 ||
+          path.indexOf('/simulation/snack-shop') !== -1 ||
+          path.indexOf('/simulation/children-day') !== -1
+        document.documentElement.classList.toggle('allow-portrait-layout', allowPortrait)
+        document.documentElement.classList.toggle('is-portrait', portrait && !allowPortrait)
+        document.documentElement.classList.toggle('is-landscape', !portrait || allowPortrait)
+      })()
+    </script>
+    <meta
+      name="description"
+      content="策算学堂 StratAlgo Academy — 微课视频、虚拟仿真实验、练习测试与 AI 辅助教学的算法学习平台。"
+    />
+    <title>策算学堂 | StratAlgo Academy</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
